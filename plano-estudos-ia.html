@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programa de estudos</title>
+<meta name="claude:search" content="Programa de estudos personalizável com IA, para qualquer assunto. Cria metas e cronograma, registra check-ins num calendário, guarda notas, mostra a evolução e tem temas fofos, florais e coloridos.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#15171b;--ink:#eceef2;--mut:#9aa0ab;--line:#2d3138;--acc:#2f7bff;--on:#fff;--fire:#2f7bff;--ok:#5ea0ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.6rem)}h2{font-size:1.3rem;margin-bottom:12px}
+.wrap{max-width:1060px;margin:auto;padding:24px 16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+header{grid-column:1/-1}header p{margin:6px 0 0;color:var(--mut)}
+main,aside{display:grid;gap:20px;min-width:0}aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-row:2}}
+label{display:block;font-weight:700;font-size:.9rem;margin-bottom:10px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;border-radius:8px}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.go{background:var(--acc);color:var(--on);font-weight:700;padding:12px 22px;width:100%}
+.big{font-size:3rem;color:var(--fire)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal span{font-size:.75rem;color:var(--mut)}
+.cal button{aspect-ratio:1;border-radius:50%;padding:0}
+.cal .hit{background:var(--fire);color:var(--on);font-weight:700}
+.cal .today{box-shadow:inset 0 0 0 2px var(--acc)}
+.cal .sel{outline:2px solid var(--ink)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:10px 0}.nav button{font-size:1.4rem;padding:0 12px}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.del{color:var(--mut);text-decoration:underline;font-size:.85rem;padding:0}
+.goal{display:flex;gap:12px;align-items:flex-start;font-weight:400;border-top:1px solid var(--line);padding:12px 0;margin:0;font-size:1rem}
+.goal input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+a{color:var(--acc)}.mut{color:var(--mut);font-size:.9rem}
+progress{width:100%;accent-color:var(--ok)}
+html,body{min-height:100%}
+.wrap{max-width:none;padding:16px;gap:16px;grid-template-columns:280px minmax(0,1fr) 320px}
+#notes{position:sticky;top:12px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.tabs button,.chip{border:1px solid var(--line);padding:8px 16px;background:var(--card)}
+.tabs [aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week button{border:1px solid var(--line);padding:8px 0;background:var(--bg)}.week .hit{background:var(--acc);border-color:var(--acc)}
+.chip{margin:0 6px 12px 0}
+#profile{grid-column:1/-1;display:none;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start}
+.prof #profile{display:grid}.prof main,.prof aside,.prof #notes{display:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats div{background:var(--bg);border-radius:10px;padding:12px}.stats b{display:block;font-size:1.8rem;color:var(--ok)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:170px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:.75rem;color:var(--mut)}
+.bars i{display:block;background:var(--acc);border-radius:6px 6px 0 0;min-height:2px}
+@media(max-width:1050px){.wrap{grid-template-columns:minmax(0,1fr) 300px}#notes{position:static;grid-column:1/-1}}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}#notes{grid-column:auto}}
+#photo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}summary{cursor:pointer;margin-bottom:12px;color:var(--acc)}
+html{background:var(--bg)}body{background:transparent}
+#themes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}
+#themeBtns{display:flex;flex-wrap:wrap;gap:8px}.pick{display:flex;gap:6px;align-items:center;margin:0}.pick input{width:48px;height:36px;padding:2px;margin:0}
+#deco{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}#deco span{position:absolute;font-size:2.4rem;opacity:.35}
+.tabs [aria-pressed=true],#themeBtns [aria-pressed=true]{color:var(--on)}#themeBtns [aria-pressed=true]{background:var(--acc)}
+</style></head><body>
+<div id="deco" aria-hidden="true"></div>
+<div class="wrap">
+<header><div><h1>Programa de estudos <span id="emo" aria-hidden="true"></span></h1><p>Um passo por dia leva você mais longe do que imagina.</p></div><nav class="tabs"><button id="tStudy" aria-pressed="true">Estudar</button> <button id="tProf" aria-pressed="false">Meu perfil</button></nav></header>
+<section id="themes"><strong>Tema</strong> <span id="themeBtns"></span><label class="pick">Minha cor <input type="color" id="color" value="#2f7bff" disabled></label></section>
+<section id="notes"><h2>Bloco de notas</h2><label>Não quero esquecer<textarea id="memo" rows="3"></textarea></label><button class="go" id="addMemo" disabled>Guardar nota</button><ul id="memos"></ul></section>
+<main>
+<section><h2>Criar meu plano com IA</h2><label>O que você quer aprender? Conte também o prazo e o tempo que tem.<textarea id="ask" rows="3" placeholder="Ex.: inglês em 3 meses, 30 min por dia"></textarea></label><label>Ou envie seu plano (PDF, TXT ou MD)<input type="file" id="file" accept=".pdf,.txt,.md"></label><div id="keyBox" hidden><label>Sua chave do Gemini (fica salva só neste navegador)<input type="password" id="key" autocomplete="off"></label><p class="mut">Crie a chave em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. No nível gratuito, o Google pode usar o que você envia; não mande dados sensíveis. <button class="del" id="delKey">Apagar chave</button></p></div><button class="go" id="gen" disabled>Criar metas e cronograma</button><p class="mut" id="genMsg" role="status"></p></section>
+<section><h2>Minha semana</h2><div class="week" id="week"></div><p class="mut">Toque em um dia para registrar.</p></section>
+<section><h2>Check-in de hoje</h2>
+<button class="chip" id="timer">▶ Iniciar cronômetro</button><div class="row"><label>Data<input type="date" id="date"></label><label>Minutos<input type="number" id="min" min="1" max="1440" value="30"></label><label>Etapa<select id="phase"></select></label></div>
+<label>O que você estudou?<textarea id="note" rows="2" placeholder="Ex.: o que você aprendeu hoje"></textarea></label>
+<button class="go" id="go" disabled>Bater check-in</button>
+<p class="mut" id="status" role="status">Carregando seus registros…</p></section>
+<section><h2 id="histTitle">Últimos estudos</h2><ul id="hist"></ul><button class="del" id="all" hidden>Ver os últimos estudos</button></section>
+<section id="schedBox" hidden><h2>Cronograma</h2><div id="sched"></div></section>
+<section><h2>Metas do plano</h2><progress id="prog" max="6" value="0" aria-label="Metas concluídas"></progress><div id="goals"></div></section>
+<section><h2>Minha rotina</h2><p id="focus"></p><p id="routine"></p></section>
+</main>
+<aside><section>
+<div><span class="big" id="streak">0</span> <span id="streakTxt">dias seguidos 🔥</span></div>
+<p class="mut" id="totals"></p>
+<div class="nav"><button id="prev" aria-label="Mês anterior">‹</button><strong id="month"></strong><button id="next" aria-label="Próximo mês">›</button></div>
+<div class="cal" id="cal"></div>
+<p class="mut">Toque em um dia para ver o que estudou.</p>
+</section></aside>
+<div id="profile">
+<section><img id="photo" alt="Foto do perfil" hidden><h2 id="pname">Perfil da Ju</h2><details><summary>Editar perfil</summary><label>Nome<input id="nameIn" maxlength="40"></label><label>Foto<input type="file" id="photoIn" accept="image/*"></label><button class="go" id="saveProf" disabled>Salvar perfil</button><p class="mut" id="profMsg" role="status"></p></details><p id="level"></p><progress id="xp" max="300" value="0" aria-label="Progresso para o próximo nível"></progress><div class="stats" id="stats"></div></section>
+<section><h2>Minutos por semana</h2><div class="bars" id="weeks"></div></section>
+<section><h2>Minutos por fase</h2><div class="bars" id="phases"></div></section>
+<section><h2>Conquistas</h2><ul id="badges"></ul></section>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let PH=["Estudo geral"];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const br=s=>s.split("-").reverse().join("/");
+let data={},col=null,sel=null,view=new Date();view.setDate(1);
+const KEY="estudos-ciber";
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+let boxes=[],ticks=[],shownPlan=null,isReady=false;
+function check(box,id,strong,text){const l=el("label",null,"goal"),c=el("input"),t=el("span");c.type="checkbox";t.append(el("strong",strong),text);l.append(c,t);box.append(l);c.onchange=()=>save(id,c.checked?{type:"m"}:null);return c}
+const THEMES={
+ noite:["Noite azul",1,"#000","#15171b","#eceef2","#9aa0ab","#2d3138","#2f7bff",""],
+ flores:["Flores",0,"#fff3f6","#ffffff","#3d1f2b","#7d5a68","#f3ccd8","#c2336b","🌸🌷🌼🌺"],
+ fofo:["Fofinho",0,"#fdf0ff","#ffffff","#35224a","#70608a","#e6cdf5","#8a3fc4","🐰🧸💖🎀"],
+ natureza:["Natureza",0,"#eef7ee","#ffffff","#17301f","#506a58","#c8e0cb","#237a45","🌿🍃🌻🦋"],
+ ceu:["Céu",0,"#eaf6ff","#ffffff","#112b42","#4c6980","#c5e0f3","#0b6fae","☁️⭐🌈🎈"],
+ galaxia:["Galáxia",1,"#0d0921","#1a1438","#f0ecff","#aaa0cc","#352a63","#8b6cff","✨🪐🌙🚀"]};
+let shownTheme="";
+function theme(){
+  const t=data.tema||{name:"noite"},key=t.name+t.color;if(key===shownTheme)return;shownTheme=key;
+  const [,dark,bg,card,ink,mut,line,base,emo]=THEMES[t.name]||THEMES.noite,acc=t.color||base,n=parseInt(acc.slice(1),16);
+  const on=((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>140?"#000":"#fff";
+  const root=document.documentElement.style;root.colorScheme=dark?"dark":"light";
+  Object.entries({bg,card,ink,mut,line,acc,ok:acc,fire:acc,on}).forEach(([k,v])=>root.setProperty("--"+k,v));
+  $("color").value=acc.length===7?acc:"#000000";
+  const e=[...new Intl.Segmenter().segment(emo)].map(x=>x.segment);$("emo").textContent=e[0]||"";
+  $("deco").replaceChildren(...(e.length?[...Array(18)]:[]).map((_,i)=>{const sp=el("span",e[i%e.length]);sp.style.left=(i*37%97)+"%";sp.style.top=(i*53%93)+"%";return sp}));
+  Object.keys(THEMES).forEach((k,i)=>$("themeBtns").children[i].setAttribute("aria-pressed",k===(t.name||"noite")));
+}
+Object.entries(THEMES).forEach(([k,v])=>{const b=el("button",(v[8]?[...v[8]][0]+" ":"")+v[0],"chip");b.style.margin=0;b.disabled=true;b.onclick=()=>save("tema",{type:"tema",name:k});$("themeBtns").append(b)});
+$("color").onchange=()=>save("tema",{type:"tema",name:(data.tema||{}).name||"noite",color:$("color").value});
+function plan(){
+  const p=data.plan,key=JSON.stringify(p||0);
+  if(key!==shownPlan){
+    shownPlan=key;PH=p?p.phases:["Estudo geral"];
+    $("focus").textContent=p?"Meu foco: "+p.title:"";
+    $("routine").textContent=p?p.routine:"Conte à IA o que você quer aprender para montar sua rotina.";
+    $("phase").replaceChildren(...PH.map((x,i)=>new Option(x,i)));
+    $("goals").replaceChildren();boxes=(p?p.goals:[]).map((g,i)=>check($("goals"),"m"+i,g.period+". ",g.text));
+    if(!p)$("goals").append(el("p","Suas metas aparecem aqui quando você criar um plano.","mut"));
+    $("sched").replaceChildren();ticks=[];$("schedBox").hidden=!p;
+    (p?p.schedule:[]).forEach((w,i)=>{const det=el("details");det.open=!i;det.append(el("summary",w.when));w.tasks.forEach((t,j)=>ticks.push([check(det,"t"+i+"_"+j,"",t),"t"+i+"_"+j]));$("sched").append(det)});
+  }
+  boxes.forEach(c=>c.disabled=!isReady);ticks.forEach(([c,id])=>{c.checked=!!data[id];c.disabled=!isReady});
+  $("prog").max=boxes.length||1;
+}
+$("date").value=$("date").max=iso(new Date());
+
+async function save(id,val){
+  const old=data[id];
+  if(val)data[id]=val;else delete data[id];
+  render();
+  try{
+    if(col){val?await col.doc(id).set(val):await col.doc(id).delete()}
+    else localStorage.setItem(KEY,JSON.stringify(data));
+    return true;
+  }catch(e){
+    if(old)data[id]=old;else delete data[id];
+    render();$("status").textContent="Não consegui salvar. Tente de novo.";return false;
+  }
+}
+function render(){
+  theme();plan();
+  [$("color"),...$("themeBtns").children].forEach(x=>x.disabled=!isReady);
+  const list=Object.entries(data).filter(([,v])=>v.type==="c").sort((a,b)=>b[1].date.localeCompare(a[1].date)||b[0].localeCompare(a[0]));
+  const days=new Set(list.map(([,v])=>v.date));
+  const d=new Date();if(!days.has(iso(d)))d.setDate(d.getDate()-1);
+  let n=0;while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}
+  $("streak").textContent=n;$("streakTxt").textContent=(n===1?"dia seguido":"dias seguidos")+" 🔥";
+  const mins=list.reduce((s,[,v])=>s+v.min,0);
+  $("totals").textContent=`Dias estudados: ${days.size}. Tempo total: ${Math.floor(mins/60)}h ${mins%60}min.`;
+  $("month").textContent=view.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  const cal=$("cal");cal.replaceChildren(..."DSTQQSS".split("").map(x=>el("span",x)));
+  for(let i=0;i<view.getDay();i++)cal.append(el("span"));
+  const last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let i=1;i<=last;i++){
+    const k=iso(new Date(view.getFullYear(),view.getMonth(),i));
+    const b=el("button",i,[days.has(k)&&"hit",k===iso(new Date())&&"today",k===sel&&"sel"].filter(Boolean).join(" "));
+    b.setAttribute("aria-label",br(k)+(days.has(k)?", estudou":""));
+    b.onclick=()=>{sel=sel===k?null:k;render()};cal.append(b);
+  }
+  const shown=sel?list.filter(([,v])=>v.date===sel):list.slice(0,8);
+  $("histTitle").textContent=sel?"Estudos de "+br(sel):"Últimos estudos";$("all").hidden=!sel;
+  $("hist").replaceChildren(...shown.map(([id,v])=>{
+    const li=el("li"),x=el("button","Apagar","del");
+    x.onclick=()=>{if(x.dataset.sure)save(id,null);else{x.dataset.sure=1;x.textContent="Confirmar exclusão"}};
+    li.append(el("strong",`${br(v.date)}, ${v.min} min`),el("div",v.phaseName||""),el("div",v.note||""),x);return li}));
+  if(!shown.length)$("hist").append(el("li",sel?"Nenhum check-in neste dia.":"Nenhum check-in ainda. O primeiro acende o calendário."));
+  boxes.forEach((c,i)=>c.checked=!!data["m"+i]);
+  $("prog").value=boxes.filter(c=>c.checked).length;
+  extra(list,days);
+}
+$("go").onclick=async()=>{
+  const date=$("date").value,min=Math.round(+$("min").value);
+  if(!date||date>iso(new Date())||!(min>=1&&min<=1440)){$("status").textContent="Confira a data (até hoje) e os minutos.";return}
+  $("go").disabled=true;
+  if(await save("c"+Date.now(),{type:"c",date,min,phase:+$("phase").value,phaseName:PH[+$("phase").value],note:$("note").value.trim().slice(0,500)})){
+    $("note").value="";$("status").textContent="Check-in feito!";view=new Date(date+"T12:00");view.setDate(1);render();
+  }
+  $("go").disabled=false;
+};
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$("all").onclick=()=>{sel=null;render()};
+function ready(msg){$("go").disabled=false;isReady=true;$("addMemo").disabled=$("saveProf").disabled=false;$("gen").disabled=false;$("status").textContent=msg}
+function local(){try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready("Os registros ficam salvos só neste navegador.");render()}
+let newPhoto="";
+$("photoIn").onchange=()=>{const f=$("photoIn").files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),m=Math.min(img.width,img.height);c.width=c.height=240;c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);newPhoto=c.toDataURL("image/jpeg",.8);render();$("profMsg").textContent="Clique em Salvar perfil para guardar a foto."};img.onerror=()=>$("profMsg").textContent="Não consegui abrir essa imagem. Tente JPG ou PNG.";img.src=r.result};r.readAsDataURL(f)};
+$("saveProf").onclick=async()=>{const ok=await save("perfil",{type:"perfil",name:$("nameIn").value.trim()||"Ju",photo:newPhoto||(data.perfil||{}).photo||""});$("profMsg").textContent=ok?"Perfil salvo.":"Não consegui salvar. Tente de novo.";if(ok){newPhoto="";render()}};
+function bars(id,items){const max=Math.max(1,...items.map(x=>x[1]));$(id).replaceChildren(...items.map(([t,v])=>{const d=el("div"),i=el("i");i.style.height=v/max*75+"%";d.append(el("span",v),i,el("span",t));return d}))}
+function extra(list,days){
+  const today=new Date(),mon=new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7,12);
+  const plus=n=>{const d=new Date(mon);d.setDate(d.getDate()+n);return d};
+  $("week").replaceChildren(...["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map((t,i)=>{const k=iso(plus(i)),b=el("button",t+(days.has(k)?" ✓":""),days.has(k)?"hit":"");b.disabled=k>iso(today);b.onclick=()=>{$("date").value=k;$("note").focus()};return b}));
+  const sum=f=>list.filter(([,v])=>f(v)).reduce((a,[,v])=>a+v.min,0),total=sum(()=>true);
+  let best=0,run=0,prev=null;[...days].sort().forEach(k=>{const t=Date.parse(k);run=t-prev===864e5?run+1:1;prev=t;best=Math.max(best,run)});
+  const goals=boxes.filter(c=>c.checked).length;
+  $("level").textContent=`Nível ${Math.floor(total/300)+1}: faltam ${300-total%300} min para o próximo.`;$("xp").value=total%300;
+  $("stats").replaceChildren(...[[(total/60).toFixed(1).replace(".",",")+"h","estudadas"],[list.length,"check-ins"],[best,"recorde de dias seguidos"],[goals+"/"+boxes.length,"metas concluídas"]].map(([v,t])=>{const d=el("div");d.append(el("b",v),t);return d}));
+  bars("weeks",[...Array(8)].map((_,i)=>{const a=iso(plus(-7*(7-i))),z=iso(plus(-7*(7-i)+6));return [a.slice(8)+"/"+a.slice(5,7),sum(v=>v.date>=a&&v.date<=z)]}));
+  bars("phases",PH.map((p,i)=>["Fase "+(i+1),sum(v=>v.phaseName===p)]));
+  $("badges").replaceChildren(...[["Primeiro check-in",list.length>0],["3 dias seguidos",best>=3],["7 dias seguidos",best>=7],["10 horas de estudo",total>=600],["Primeira meta do plano",goals>0],["Plano completo",goals>0&&goals===boxes.length]].map(([t,ok])=>el("li",(ok?"✅ ":"🔒 ")+t,ok?"":"mut")));
+  const me=data.perfil||{};$("pname").textContent="Perfil de "+(me.name||"Ju");
+  if(document.activeElement!==$("nameIn"))$("nameIn").value=me.name||"Ju";
+  $("photo").hidden=!(newPhoto||me.photo);if(newPhoto||me.photo)$("photo").src=newPhoto||me.photo;
+  $("memos").replaceChildren(...Object.entries(data).filter(([,v])=>v.type==="n").sort((a,b)=>b[0].localeCompare(a[0])).map(([id,v])=>{const li=el("li",v.text),x=el("button","Apagar","del");x.onclick=()=>{if(x.dataset.sure)save(id,null);else{x.dataset.sure=1;x.textContent="Confirmar exclusão"}};li.append(el("br"),x);return li}));
+}
+$("addMemo").onclick=async()=>{const t=$("memo").value.trim().slice(0,1000);if(t&&await save("n"+Date.now(),{type:"n",text:t}))$("memo").value=""};
+function tab(p){document.querySelector(".wrap").classList.toggle("prof",p);$("tProf").setAttribute("aria-pressed",p);$("tStudy").setAttribute("aria-pressed",!p)}
+$("tProf").onclick=()=>tab(true);$("tStudy").onclick=()=>tab(false);
+let start=0,tick;
+$("timer").onclick=()=>{
+  if(!start){start=Date.now();const up=()=>{const s=Math.floor((Date.now()-start)/1000);$("timer").textContent=`⏹ Parar ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};up();tick=setInterval(up,1000)}
+  else{clearInterval(tick);$("min").value=Math.min(1440,Math.max(1,Math.round((Date.now()-start)/60000)));start=0;$("date").value=iso(new Date());$("timer").textContent="▶ Iniciar cronômetro"}
+};
+let sample=null,armed=false;
+async function readFile(f){
+  if(!/\.pdf$/i.test(f.name))return f.text();
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let out="";
+  for(let i=1;i<=Math.min(pdf.numPages,40);i++){const c=await (await pdf.getPage(i)).getTextContent();out+=c.items.map(x=>x.str).join(" ")+"\n"}
+  return out;
+}
+async function gemini(prompt,key){
+  let status;
+  for(const model of ["gemini-3.8-flash","gemini-3.1-flash-lite"]){
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json"}})});
+    if(res.ok){const j=await res.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join(""))}
+    status=res.status;if(status!==404&&status!==429&&status!==503)break;
+  }
+  throw {code:status===429?"rate_limited":status===400||status===401||status===403?"bad_key":"api"};
+}
+try{$("key").value=localStorage.getItem("gemini-key")||""}catch(e){}
+$("key").onchange=()=>{try{localStorage.setItem("gemini-key",$("key").value.trim())}catch(e){}};
+$("delKey").onclick=()=>{$("key").value="";try{localStorage.removeItem("gemini-key")}catch(e){}};
+const str=(x,n)=>String(x??"").slice(0,n);
+$("gen").onclick=async()=>{
+  const msg=t=>$("genMsg").textContent=t,f=$("file").files[0],ask=$("ask").value.trim();
+  if(!ask&&!f)return msg("Escreva o que quer aprender ou envie um arquivo.");
+  await ready_ai;const key=$("key").value.trim();
+  if(!sample&&!key)return msg("Cole sua chave do Gemini no campo acima.");
+  if(data.plan&&!armed){armed=true;return msg("Isso substitui o plano atual e desmarca as metas. Clique de novo para confirmar.")}
+  armed=false;$("gen").disabled=true;
+  try{
+    let doc="";
+    if(f){msg("Lendo o arquivo…");doc=await readFile(f);if(!doc.trim()){msg("Não achei texto no arquivo (pode ser uma imagem). Cole o conteúdo no campo acima.");return}}
+    msg("Montando seu plano… pode levar um minuto.");
+    const prompt=`Monte um plano de estudos em português do Brasil. Use o pedido e o material abaixo como conteúdo, respeitando prazos, cursos e horários citados. Não invente links.
+Responda só com JSON: {"title":"","routine":"rotina semanal em 1 ou 2 frases","phases":["nome da fase"],"goals":[{"period":"Mês 1","text":""}],"schedule":[{"when":"Semana 1","tasks":[""]}]}
+No máximo 6 fases, 12 metas e 26 itens de cronograma (agrupe semanas se o plano for longo), com até 4 tarefas cada.
+PEDIDO: ${ask}
+MATERIAL: ${doc.slice(0,40000)}`;
+    const r=sample?await sample.json(prompt):await gemini(prompt,key);
+    const p={type:"plan",title:str(r.title,80),routine:str(r.routine,400),phases:r.phases.slice(0,6).map(x=>str(x,80)),goals:r.goals.slice(0,12).map(g=>({period:str(g.period,30),text:str(g.text,300)})),schedule:r.schedule.slice(0,26).map(w=>({when:str(w.when,40),tasks:w.tasks.slice(0,4).map(t=>str(t,200))}))};
+    if(!p.phases.length||!p.goals.length)throw 0;
+    const old=Object.keys(data).filter(k=>data[k].type==="m");
+    if(!await save("plan",p))return msg("Criei o plano, mas não consegui salvar. Tente de novo.");
+    for(const k of old)await save(k,null);
+    msg("Plano criado. Veja o cronograma e as metas abaixo.");
+  }catch(e){msg(e&&e.code==="rate_limited"?"Limite de uso atingido. Tente mais tarde.":e&&e.code==="not_granted"?"Você precisa permitir o uso da IA para criar o plano.":e&&e.code==="bad_key"?"O Google recusou a chave. Confira se copiou inteira.":"Não consegui criar o plano. Tente de novo.")}
+  finally{$("gen").disabled=!isReady}
+};
+const ready_ai=(async()=>{try{sample=window.claude&&await window.claude.use("sample")}catch(e){}if(!sample)$("keyBox").hidden=false})();
+render();
+(async()=>{
+  const c=window.claude;
+  const db=c&&await c.use("db"),user=c&&await c.use("user");
+  const id=user&&await user.id();
+  if(!db||!id)return local();
+  col=db.collection("data/users/"+id);
+  let first=true;
+  const timer=setTimeout(()=>$("status").textContent="Está demorando. Recarregue a página para tentar de novo.",10000);
+  col.onSnapshot(s=>{
+    clearTimeout(timer);data={};s.docs.forEach(d=>data[d.id]={...d.data()});
+    if(first){first=false;ready("Seus registros ficam salvos na sua conta.")}
+    render();
+  },()=>{clearTimeout(timer);$("status").textContent="Não consegui carregar seus registros. Recarregue a página."});
+})().catch(local);
+</script>
+</body></html>
